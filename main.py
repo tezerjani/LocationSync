@@ -17,6 +17,7 @@ CONFIG_PATH = BASE_DIR / "config.json"
 DEFAULT_CONFIG = {
     "api_url": "https://ipwho.is/",
     "check_interval": 20,
+    "timezone_change_delay": 60,
     "server_host": "127.0.0.1",
     "server_port": 47891,
     "sync_timezone": True,
@@ -115,20 +116,49 @@ def main() -> None:
         host = "127.0.0.1"
     port = int(config["server_port"])
     interval = max(5, int(config["check_interval"]))
+    change_delay = max(0, int(config["timezone_change_delay"]))
 
     state = LocationState()
     server = start_location_server(host, port, state)
-    logger.info("LocationSync started (local API: http://%s:%d/location, interval: %ds)", host, port, interval)
+    logger.info(
+        "LocationSync started (local API: http://%s:%d/location, interval: %ds, change delay: %ds)",
+        host,
+        port,
+        interval,
+        change_delay,
+    )
 
     last_ip = None
+    pending_ip = None
+    pending_location = None
+    pending_since = 0.0
     try:
         while True:
             location = get_location(config["api_url"], logger)
             if location:
                 current_ip = location["ip"]
-                if current_ip and current_ip != last_ip:
+                if not current_ip:
+                    pass
+                elif last_ip is None:
                     last_ip = current_ip
                     process_location(location, state, bool(config["sync_timezone"]), logger)
+                elif current_ip == last_ip:
+                    if pending_ip is not None:
+                        logger.info("IP reverted to %s before %ds delay; cancelled pending change to %s.", last_ip, change_delay, pending_ip)
+                        pending_ip = None
+                        pending_location = None
+                else:
+                    if current_ip != pending_ip:
+                        pending_ip = current_ip
+                        pending_location = location
+                        pending_since = time.monotonic()
+                        if change_delay > 0:
+                            logger.info("New IP %s detected; waiting %ds for stability before syncing.", current_ip, change_delay)
+                    if time.monotonic() - pending_since >= change_delay:
+                        last_ip = pending_ip
+                        process_location(pending_location, state, bool(config["sync_timezone"]), logger)
+                        pending_ip = None
+                        pending_location = None
             time.sleep(interval)
     except KeyboardInterrupt:
         logger.info("LocationSync stopping...")

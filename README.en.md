@@ -81,6 +81,7 @@ sudo .venv/bin/python main.py
 {
   "api_url": "https://ipwho.is/",
   "check_interval": 20,
+  "timezone_change_delay": 60,
   "server_host": "127.0.0.1",
   "server_port": 47891,
   "sync_timezone": true,

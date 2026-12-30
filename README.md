@@ -132,6 +132,7 @@ sudo .venv/bin/python main.py
 {
   "api_url": "https://ipwho.is/",
   "check_interval": 20,
+  "timezone_change_delay": 60,
   "server_host": "127.0.0.1",
   "server_port": 47891,
   "sync_timezone": true,
@@ -140,6 +141,7 @@ sudo .venv/bin/python main.py
 ```
 
 - `check_interval`: فاصله زمانی بررسی IP به ثانیه (حداقل `5`).
+- `timezone_change_delay`: مدت‌زمان صبر (به ثانیه، پیش‌فرض `60`) پس از تغییر IP قبل از عوض کردن Timezone، تا در صورت قطع و وصل کوتاه‌مدت VPN تغییر ناخواسته رخ ندهد.
 - `server_port`: پورت سرور محلی برای ارتباط افزونه‌های Chrome و Firefox.
 - `sync_timezone`: اگر `false` باشد فقط سرور محلی مختصات آپدیت می‌شود و Timezone سیستم تغییر نمی‌کند.
 
