@@ -15,7 +15,7 @@ When using a VPN to access websites — especially **AI platforms**, cloud servi
 
 If your IP says Los Angeles while your system timezone or browser coordinates say another country, that mismatch is easy to detect. **LocationSync** monitors your public IP and keeps your system timezone and optional Chrome/Firefox geolocation coordinates aligned automatically.
 
-> **Important:** After your VPN finishes connecting, **wait about 20 seconds** for LocationSync to detect the new IP and update your system timezone. If your browser was already open, refresh the tab or restart the browser.
+> **Important:** After your VPN finishes connecting, **wait about 60 seconds** for LocationSync to confirm the new IP is stable before updating your system timezone (preventing unnecessary flips during brief VPN reconnects). If your browser was already open, refresh the tab or restart the browser.
 
 > **Limitations:** LocationSync only manages `System Timezone` and `Browser Geolocation API`. Browser language (`Accept-Language`), `WebRTC` leaks, OS-native GPS/Location Services, and server-side IP checks are separate concerns.
 
