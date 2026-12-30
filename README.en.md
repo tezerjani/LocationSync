@@ -19,6 +19,9 @@ If your IP says Los Angeles while your system timezone or browser coordinates sa
 
 > **Limitations:** LocationSync only manages `System Timezone` and `Browser Geolocation API`. Browser language (`Accept-Language`), `WebRTC` leaks, OS-native GPS/Location Services, and server-side IP checks are separate concerns.
 
+> [!WARNING]
+> **System Clock & Apps Warning:** Automatically changing your OS timezone **changes the local clock shown on your laptop/desktop** to match your VPN IP's country. This may affect or confuse apps that rely on local time — such as **calendars, alarms, reminders, scheduled tasks, meeting times, chat timestamps, and local logs** *(underlying UTC time remains unchanged).* If you don't want your system clock changed, set `"sync_timezone": false` in `config.json`.
+
 ---
 
 ## Zero-Prerequisite Download (Windows)
