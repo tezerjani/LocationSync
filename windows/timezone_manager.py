@@ -7,6 +7,7 @@ with _ZONES_FILE.open(encoding="utf-8") as _f:
     _IANA_TO_WINDOWS: dict[str, str] = json.load(_f)
 
 _VALID_WINDOWS_ZONES: set[str] = set(_IANA_TO_WINDOWS.values())
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def iana_to_windows(iana_id: str | None) -> str | None:
@@ -21,6 +22,7 @@ def get_current_timezone() -> str:
         check=True,
         capture_output=True,
         text=True,
+        creationflags=_NO_WINDOW,
     )
     return result.stdout.strip()
 
@@ -33,6 +35,7 @@ def set_timezone(windows_tz: str) -> None:
         check=True,
         capture_output=True,
         text=True,
+        creationflags=_NO_WINDOW,
     )
 
 
