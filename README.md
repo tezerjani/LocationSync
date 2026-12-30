@@ -2,6 +2,8 @@
 
 **فارسی** | [English](README.en.md)
 
+![LocationSync v1.1](assets/banner.jpg)
+
 هماهنگ‌سازی خودکار **منطقه زمانی (Timezone) سیستم‌عامل** (Windows، Linux و macOS) و **موقعیت مکانی مرورگر (`navigator.geolocation`)** با موقعیت IP عمومی فعلی.
 
 ---

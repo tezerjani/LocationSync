@@ -2,6 +2,8 @@
 
 [فارسی](README.md) | **English**
 
+![LocationSync v1.1](assets/banner.jpg)
+
 Automatically synchronize your **OS Timezone** (Windows, Linux, and macOS) and **Browser Geolocation** (`navigator.geolocation`) with your current public IP address.
 
 ---
