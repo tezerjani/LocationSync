@@ -1,6 +1,8 @@
 # LocationSync
 
-هماهنگ‌سازی خودکار **منطقه زمانی (Timezone) ویندوز 11** و **موقعیت مکانی مرورگر (`navigator.geolocation`)** با موقعیت IP عمومی فعلی.
+**فارسی** | [English](README.en.md)
+
+هماهنگ‌سازی خودکار **منطقه زمانی (Timezone) سیستم‌عامل** (Windows، Linux و macOS) و **موقعیت مکانی مرورگر (`navigator.geolocation`)** با موقعیت IP عمومی فعلی.
 
 ---
 
@@ -11,9 +13,21 @@
 - **Timezone سیستم** (`Intl.DateTimeFormat().resolvedOptions().timeZone` و `Date().getTimezoneOffset()`)
 - **مختصات Geolocation مرورگر** (`navigator.geolocation`)
 
-اگر IP شما مثلا روی لس‌آنجلس باشد ولی تایم‌زون ویندوز یا مختصات مرورگر روی کشور دیگری باشد، این ناهماهنگی متادیتا به‌راحتی قابل تشخیص است. **LocationSync** به‌صورت خودکار IP عمومی را پایش می‌کند و با هر تغییر IP، تایم‌زون ویندوز و مختصات شبیه‌سازی‌شده‌ی Chrome و Firefox را با آن همگام نگه می‌دارد تا متادیتای متناقض به این سایت‌ها ارسال نشود.
+اگر IP شما مثلاً روی لس‌آنجلس باشد ولی تایم‌زون سیستم یا مختصات مرورگر روی کشور دیگری باشد، این ناهماهنگی متادیتا به‌راحتی قابل تشخیص است. **LocationSync** به‌صورت خودکار IP عمومی را پایش می‌کند و با هر تغییر IP، تایم‌زون سیستم و مختصات شبیه‌سازی‌شده‌ی Chrome و Firefox را با آن همگام نگه می‌دارد تا متادیتای متناقض به این سایت‌ها ارسال نشود.
 
-> **توجه درباره محدودیت‌ها:** این ابزار صرفاً `Timezone ویندوز` و `Browser Geolocation API` را همگام می‌کند. مواردی مثل زبان مرورگر (`Accept-Language`)، نشت `WebRTC`، سرویس موقعیت مکانی خود ویندوز (`Windows Location Services`) و تشخیص موقعیت سمت سرور از روی IP نیازمند تنظیمات جداگانه هستند.
+> **نکته‌ی مهم بعد از وصل کردن VPN:** بعد از اینکه VPN **کاملاً متصل شد**، حدود **۲۰ ثانیه صبر کنید** تا برنامه IP جدید را تشخیص دهد و تایم‌زون سیستم را به‌روزرسانی کند. اگر مرورگر از قبل باز بوده، یک‌بار تب را رفرش کنید یا مرورگر را بسته و باز کنید.
+
+> **محدودیت‌ها:** این ابزار صرفاً `Timezone سیستم` و `Browser Geolocation API` را همگام می‌کند. مواردی مثل زبان مرورگر (`Accept-Language`)، نشت `WebRTC`، سرویس GPS داخلی سیستم‌عامل و تشخیص موقعیت سمت سرور از روی IP نیازمند تنظیمات جداگانه هستند.
+
+---
+
+## استفاده بدون هیچ پیش‌نیازی (ویندوز)
+
+اگر نمی‌خواهید Python نصب کنید، کافی است فایل آماده‌ی **`LocationSync.exe`** را از بخش [**Releases**](https://github.com/tezerjani/LocationSync/releases) دانلود و اجرا کنید:
+
+- کاملاً بدون نیاز به نصب Python یا هیچ کتابخانه‌ای
+- اجرای مخفی در پس‌زمینه (بدون باز و بسته شدن پنجره‌ی PowerShell/CMD)
+- قابل قرار دادن در پوشه‌ی Startup ویندوز (`Win + R` ← `shell:startup`) برای اجرای خودکار با هر روشن‌شدن ویندوز
 
 ---
 
@@ -22,7 +36,7 @@
 در این پروژه سه مفهوم به‌طور عمد از هم جدا نگه داشته شده‌اند:
 
 1. **IP Location:** موقعیت تخمینی که از روی IP عمومی (توسط سرویس `ipwho.is`) دریافت می‌شود.
-2. **System Timezone / Location:** منطقه زمانی ویندوز که برنامه‌ها و مرورگرها آن را از سیستم‌عامل می‌خوانند (تغییر Timezone جایگزین تغییر GPS/Location Services خود ویندوز نیست).
+2. **System Timezone / Location:** منطقه زمانی سیستم‌عامل که برنامه‌ها و مرورگرها آن را می‌خوانند (تغییر Timezone جایگزین تغییر GPS داخلی سیستم نیست).
 3. **Browser Geolocation:** مختصاتی که وب‌سایت از API موقعیت مرورگر (`navigator.geolocation`) درخواست می‌کند.
 
 ---
@@ -30,12 +44,12 @@
 ## ویژگی‌ها
 
 - تشخیص خودکار تغییر IP عمومی (پیش‌فرض هر ۲۰ ثانیه) از طریق [ipwho.is](https://ipwho.is/) بدون نیاز به API Key
-- تبدیل دقیق شناسه منطقه زمانی `IANA` (مثل `America/Los_Angeles`) به شناسه رسمی ویندوز (مثل `Pacific Standard Time`) با استفاده از جدول آفلاین **Unicode CLDR** (`445` شناسه IANA در `142` منطقه زمانی ویندوز، با پشتیبانی صحیح از DST)
-- تغییر امن Timezone ویندوز با دستور رسمی `tzutil` (فقط Timezone تغییر می‌کند و ساعت واقعی سیستم با UTC هماهنگ می‌ماند)
+- پشتیبانی کراس‌پلتفرم از **Windows 10/11** (`tzutil` با `CREATE_NO_WINDOW`)، **Linux** (`timedatectl`) و **macOS** (`systemsetup`)
+- تبدیل دقیق شناسه `IANA` (مثل `America/Los_Angeles`) به شناسه رسمی ویندوز (مثل `Pacific Standard Time`) با جدول آفلاین **Unicode CLDR** (`445` شناسه IANA در `142` منطقه زمانی ویندوز، با پشتیبانی صحیح از DST)
 - سرور محلی محدود به `127.0.0.1` (بدون CORS باز) برای ارسال امن مختصات به افزونه‌های مرورگر
-- افزونه‌ی اختصاصی **Manifest V3** برای **Chrome** و **Firefox (128+)** با کلید فعال/غیرفعال کردن شبیه‌سازی
+- افزونه‌ی اختصاصی **Manifest V3** برای **Chrome** و **Firefox (128+)** با کلید فعال/غیرفعال کردن
 - لاگ‌گیری چرخشی در `logs/app.log` (حداکثر ۱ مگابایت، ۲ فایل پشتیبان)
-- اسکریپت آماده‌ی اجرای خودکار و مخفی در پس‌زمینه از طریق **Windows Task Scheduler**
+- اجرای خودکار و مخفی در ویندوز با `setup_autostart.ps1` (Windows Task Scheduler)
 
 ---
 
@@ -46,30 +60,20 @@ LocationSync/
 ├── main.py                      # هسته‌ی اصلی برنامه و هماهنگ‌ساز
 ├── config.json                  # تنظیمات (API، بازه‌ی بررسی، پورت محلی، مسیر لاگ)
 ├── requirements.txt             # وابستگی‌های Python (فقط requests)
-├── setup_autostart.ps1          # ثبت/حذف اجرای خودکار در Task Scheduler
+├── setup_autostart.ps1          # ثبت/حذف اجرای خودکار در Windows Task Scheduler
+├── .github/workflows/ci.yml     # تست خودکار روی Windows، Linux و macOS
 │
 ├── core/
-│   └── location_server.py       # سرور محلی 127.0.0.1 برای ارتباط با مرورگرها
+│   ├── location_server.py       # سرور محلی 127.0.0.1 برای ارتباط با مرورگرها
+│   └── system_timezone.py       # مبدل و انتخاب‌گر کراس‌پلتفرم (Windows / Linux / macOS)
 │
 ├── windows/
-│   ├── timezone_manager.py      # مبدل و مدیر تغییر Timezone ویندوز با tzutil
+│   ├── timezone_manager.py      # تغییر مخفی Timezone ویندوز با tzutil
 │   └── windows_zones.json       # نگاشت کامل IANA به Windows Time Zone (CLDR)
 │
 ├── browser/
 │   ├── chrome/                  # افزونه‌ی اختصاصی Chrome (MV3)
-│   │   ├── manifest.json
-│   │   ├── background.js
-│   │   ├── bridge.js
-│   │   ├── geolocation.js
-│   │   ├── popup.html
-│   │   └── popup.js
 │   └── firefox/                 # افزونه‌ی اختصاصی Firefox 128+ (MV3)
-│       ├── manifest.json
-│       ├── background.js
-│       ├── bridge.js
-│       ├── geolocation.js
-│       ├── popup.html
-│       └── popup.js
 │
 └── logs/
     └── app.log                  # فایل لاگ (به‌صورت خودکار ساخته می‌شود)
@@ -77,33 +81,48 @@ LocationSync/
 
 ---
 
-## پیش‌نیازها
+## اجرا از سورس‌کد
 
-- **Windows 11** (یا Windows 10)
-- **Python 3.12+**
-- مرورگر **Chrome** و/یا **Firefox 128+**
-
----
-
-## نصب و راه‌اندازی
-
-در PowerShell:
-
+### Windows 11 / 10
 ```powershell
 git clone https://github.com/tezerjani/LocationSync.git
 cd LocationSync
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-اجرای دستی برای تست:
-
-```powershell
 python main.py
 ```
 
-با تغییر IP (قطع و وصل VPN)، خروجی و تغییر Timezone ویندوز در ترمینال و در `logs/app.log` نمایش داده می‌شود.
+ثبت اجرای خودکار و مخفی در پس‌زمینه:
+```powershell
+.\setup_autostart.ps1
+Start-ScheduledTask -TaskName "LocationSync"
+```
+حذف تسک: `.\setup_autostart.ps1 -Remove`
+
+> در تنظیمات ویندوز مطمئن شوید گزینه‌ی **Set time zone automatically** (`tzautoupdate`) خاموش است.
+
+### Linux (Ubuntu / Debian / Fedora / ...)
+```bash
+git clone https://github.com/tezerjani/LocationSync.git
+cd LocationSync
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+sudo .venv/bin/python main.py
+```
+> دستور `timedatectl set-timezone` معمولاً به دسترسی `sudo` یا مجوز polkit نیاز دارد. در محیط‌های systemd می‌توانید آن را به‌صورت `systemd service` هم اجرا کنید.
+
+### macOS
+```bash
+git clone https://github.com/tezerjani/LocationSync.git
+cd LocationSync
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+sudo .venv/bin/python main.py
+```
+> دستور `systemsetup -settimezone` در macOS نیازمند دسترسی مدیر (`sudo`) است. مطمئن شوید گزینه‌ی **Set time zone automatically using your current location** در System Settings خاموش است.
 
 ---
 
@@ -122,33 +141,14 @@ python main.py
 
 - `check_interval`: فاصله زمانی بررسی IP به ثانیه (حداقل `5`).
 - `server_port`: پورت سرور محلی برای ارتباط افزونه‌های Chrome و Firefox.
-- `sync_timezone`: اگر `false` باشد فقط سرور محلی مختصات آپدیت می‌شود و Timezone ویندوز تغییر نمی‌کند.
-
----
-
-## اجرای خودکار و دائمی هنگام روشن شدن ویندوز
-
-```powershell
-.\setup_autostart.ps1
-Start-ScheduledTask -TaskName "LocationSync"
-```
-
-این اسکریپت یک تسک در **Windows Task Scheduler** می‌سازد تا `main.py` به‌صورت مخفی (`pythonw.exe`) با هر ورود به ویندوز اجرا شود.
-
-برای حذف تسک:
-
-```powershell
-.\setup_autostart.ps1 -Remove
-```
-
-> **نکته مهم:** در تنظیمات ویندوز مطمئن شوید گزینه‌ی **Set time zone automatically** (`tzautoupdate`) خاموش است تا ویندوز خودش Timezone تنظیم‌شده را برنگرداند.
+- `sync_timezone`: اگر `false` باشد فقط سرور محلی مختصات آپدیت می‌شود و Timezone سیستم تغییر نمی‌کند.
 
 ---
 
 ## نصب افزونه‌ی مرورگر (اختیاری ولی پیشنهادی)
 
-> برای **Timezone** نیازی به افزونه نیست؛ مرورگرها Timezone را مستقیم از ویندوز می‌خوانند (فقط در صورت باز بودن تب قبلی، رفرش یا بازگشایی مرورگر لازم است).
-> افزونه برای همگام‌سازی **`navigator.geolocation`** (وقتی سایت اجازه‌ی دسترسی به موقعیت مکانی می‌خواهد) استفاده می‌شود.
+> **حتماً نیازی به نصب افزونه نیست:** برای **Timezone** مرورگرها مقدار آن را مستقیم از سیستم‌عامل می‌خوانند (فقط در صورت باز بودن تب قبلی، رفرش یا بازگشایی مرورگر لازم است).
+> افزونه فقط برای همگام‌سازی **`navigator.geolocation`** (وقتی وب‌سایت اجازه‌ی دسترسی به موقعیت مکانی می‌خواهد) استفاده می‌شود.
 
 ### Chrome (دائمی)
 1. به آدرس `chrome://extensions` بروید.
@@ -156,16 +156,16 @@ Start-ScheduledTask -TaskName "LocationSync"
 3. روی `Load unpacked` بزنید و پوشه‌ی `browser/chrome` را انتخاب کنید.
 
 ### Firefox
-- **موقت (برای تست):** به `about:debugging#/runtime/this-firefox` بروید ← `Load Temporary Add-on...` ← فایل `browser/firefox/manifest.json` را انتخاب کنید.
+- **موقت (برای تست):** `about:debugging#/runtime/this-firefox` ← `Load Temporary Add-on...` ← انتخاب `browser/firefox/manifest.json`
 - **دائمی در Firefox Release:** محتوای پوشه‌ی `browser/firefox` را فشرده (`.zip`) کرده و در [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) به‌صورت **On your own (Unlisted)** آپلود کنید تا فایل `.xpi` امضاشده و دائمی دریافت کنید. *(در Firefox Developer Edition / Nightly بدون امضا نیز قابل نصب دائمی است.)*
 
 ---
 
 ## امنیت و حریم خصوصی
 
-- سرور محلی به‌صورت سخت‌گیرانه فقط روی `127.0.0.1` اجرا می‌شود و از شبکه بیرونی قابل دسترسی نیست.
+- سرور محلی فقط روی `127.0.0.1` اجرا می‌شود و از شبکه‌ی بیرونی قابل دسترسی نیست.
 - هدر CORS باز (`*`) ارسال نمی‌شود تا وب‌سایت‌ها نتوانند مستقیم به سرویس محلی دسترسی داشته باشند.
-- اعتبارسنجی مختصات جغرافیایی (`-90..90` و `-180..180`) و لیست سفید نام Timezoneها قبل از اجرای `tzutil` (بدون `shell=True`) انجام می‌شود.
+- اعتبارسنجی مختصات جغرافیایی (`-90..90` و `-180..180`)، اعتبارسنجی نام IANA با Regex و لیست سفید قبل از فراخوانی `tzutil` / `timedatectl` / `systemsetup` (بدون `shell=True`) انجام می‌شود.
 
 ---
 

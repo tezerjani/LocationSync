@@ -1,8 +1,10 @@
 import json
 import subprocess
+import sys
 from pathlib import Path
 
-_ZONES_FILE = Path(__file__).with_name("windows_zones.json")
+_RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+_ZONES_FILE = _RESOURCE_ROOT / "windows" / "windows_zones.json"
 with _ZONES_FILE.open(encoding="utf-8") as _f:
     _IANA_TO_WINDOWS: dict[str, str] = json.load(_f)
 

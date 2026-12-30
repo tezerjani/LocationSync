@@ -1,5 +1,6 @@
 import json
 import logging
+import sys
 import time
 from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
@@ -8,9 +9,9 @@ from pathlib import Path
 import requests
 
 from core.location_server import LocationState, start_location_server
-from windows.timezone_manager import sync_timezone
+from core.system_timezone import sync_system_timezone
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "config.json"
 
 DEFAULT_CONFIG = {
@@ -97,11 +98,11 @@ def process_location(location: dict, state: LocationState, do_sync_tz: bool, log
     )
 
     if do_sync_tz:
-        ok, message = sync_timezone(location["timezone"])
+        ok, message = sync_system_timezone(location["timezone"])
         if ok:
-            logger.info("Windows TZ [OK]: %s", message)
+            logger.info("System TZ [OK]: %s", message)
         else:
-            logger.error("Windows TZ [ERROR]: %s", message)
+            logger.error("System TZ [ERROR]: %s", message)
 
 
 def main() -> None:
