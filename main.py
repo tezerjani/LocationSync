@@ -96,7 +96,7 @@ def _parse_location_payload(data: dict) -> dict | None:
 def get_location(api_urls: list[str], logger: logging.Logger) -> dict | None:
     for url in api_urls:
         try:
-            response = requests.get(url, timeout=8)
+            response = requests.get(url, timeout=4)
             response.raise_for_status()
             parsed = _parse_location_payload(response.json())
             if parsed:
@@ -151,36 +151,49 @@ def main() -> None:
 
     api_urls = [config["api_url"], *config.get("fallback_api_urls", [])]
     last_ip = None
-    pending_ip = None
-    pending_location = None
+    last_tz = None
+    pending_tz = None
     pending_since = 0.0
     try:
         while True:
             location = get_location(api_urls, logger)
             if location:
                 current_ip = location["ip"]
+                current_tz = location["timezone"]
                 if not current_ip:
                     pass
-                elif last_ip is None:
+                elif last_tz is None:
                     last_ip = current_ip
+                    last_tz = current_tz
                     process_location(location, state, bool(config["sync_timezone"]), logger)
-                elif current_ip == last_ip:
-                    if pending_ip is not None:
-                        logger.info("IP reverted to %s before %ds delay; cancelled pending change to %s.", last_ip, change_delay, pending_ip)
-                        pending_ip = None
-                        pending_location = None
+                elif current_tz == last_tz:
+                    if pending_tz is not None:
+                        logger.info(
+                            "Timezone reverted to %s before %ds delay; cancelled pending change to %s.",
+                            last_tz,
+                            change_delay,
+                            pending_tz,
+                        )
+                        pending_tz = None
+                    if current_ip != last_ip:
+                        last_ip = current_ip
+                        state.update(location)
                 else:
-                    if current_ip != pending_ip:
-                        pending_ip = current_ip
-                        pending_location = location
+                    if current_tz != pending_tz:
+                        pending_tz = current_tz
                         pending_since = time.monotonic()
                         if change_delay > 0:
-                            logger.info("New IP %s detected; waiting %ds for stability before syncing.", current_ip, change_delay)
+                            logger.info(
+                                "New timezone %s (IP %s) detected; waiting %ds for stability before syncing.",
+                                current_tz,
+                                current_ip,
+                                change_delay,
+                            )
                     if time.monotonic() - pending_since >= change_delay:
-                        last_ip = pending_ip
-                        process_location(pending_location, state, bool(config["sync_timezone"]), logger)
-                        pending_ip = None
-                        pending_location = None
+                        last_ip = current_ip
+                        last_tz = current_tz
+                        process_location(location, state, bool(config["sync_timezone"]), logger)
+                        pending_tz = None
             time.sleep(interval)
     except KeyboardInterrupt:
         logger.info("LocationSync stopping...")
