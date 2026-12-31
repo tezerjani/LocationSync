@@ -16,8 +16,12 @@ CONFIG_PATH = BASE_DIR / "config.json"
 
 DEFAULT_CONFIG = {
     "api_url": "https://ipwho.is/",
-    "check_interval": 20,
-    "timezone_change_delay": 60,
+    "fallback_api_urls": [
+        "https://ipinfo.io/json",
+        "https://ipapi.co/json/",
+    ],
+    "check_interval": 10,
+    "timezone_change_delay": 20,
     "server_host": "127.0.0.1",
     "server_port": 47891,
     "sync_timezone": True,
@@ -56,34 +60,51 @@ def _valid_coord(value, min_val: float, max_val: float) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and min_val <= value <= max_val
 
 
-def get_location(api_url: str, logger: logging.Logger) -> dict | None:
-    try:
-        response = requests.get(api_url, timeout=10)
-        response.raise_for_status()
-        data = response.json()
-
-        if not data.get("success"):
-            logger.warning("Location lookup failed: %s", data.get("message", "unknown error"))
-            return None
-
-        lat = data.get("latitude")
-        lon = data.get("longitude")
-        if not (_valid_coord(lat, -90, 90) and _valid_coord(lon, -180, 180)):
-            logger.warning("Invalid coordinates received: lat=%r lon=%r", lat, lon)
-            return None
-
-        return {
-            "ip": data.get("ip"),
-            "country": data.get("country"),
-            "city": data.get("city"),
-            "latitude": float(lat),
-            "longitude": float(lon),
-            "timezone": (data.get("timezone") or {}).get("id"),
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-        }
-    except (requests.RequestException, ValueError) as error:
-        logger.warning("Network/parse error: %s", error)
+def _parse_location_payload(data: dict) -> dict | None:
+    if data.get("success") is False or data.get("error") is True:
         return None
+
+    lat = data.get("latitude")
+    lon = data.get("longitude")
+    if (lat is None or lon is None) and isinstance(data.get("loc"), str) and "," in data["loc"]:
+        try:
+            lat_s, lon_s = data["loc"].split(",", 1)
+            lat, lon = float(lat_s), float(lon_s)
+        except ValueError:
+            return None
+
+    if not (_valid_coord(lat, -90, 90) and _valid_coord(lon, -180, 180)):
+        return None
+
+    tz_raw = data.get("timezone")
+    tz_id = tz_raw.get("id") if isinstance(tz_raw, dict) else tz_raw
+    ip = data.get("ip")
+    if not ip:
+        return None
+
+    return {
+        "ip": ip,
+        "country": data.get("country") or data.get("country_name"),
+        "city": data.get("city"),
+        "latitude": float(lat),
+        "longitude": float(lon),
+        "timezone": tz_id,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def get_location(api_urls: list[str], logger: logging.Logger) -> dict | None:
+    for url in api_urls:
+        try:
+            response = requests.get(url, timeout=8)
+            response.raise_for_status()
+            parsed = _parse_location_payload(response.json())
+            if parsed:
+                return parsed
+            logger.warning("Location lookup failed or incomplete from %s", url)
+        except (requests.RequestException, ValueError) as error:
+            logger.warning("Network/parse error (%s): %s", url, error)
+    return None
 
 
 def process_location(location: dict, state: LocationState, do_sync_tz: bool, logger: logging.Logger) -> None:
@@ -128,13 +149,14 @@ def main() -> None:
         change_delay,
     )
 
+    api_urls = [config["api_url"], *config.get("fallback_api_urls", [])]
     last_ip = None
     pending_ip = None
     pending_location = None
     pending_since = 0.0
     try:
         while True:
-            location = get_location(config["api_url"], logger)
+            location = get_location(api_urls, logger)
             if location:
                 current_ip = location["ip"]
                 if not current_ip:

@@ -1,7 +1,11 @@
 {
   "api_url": "https://ipwho.is/",
-  "check_interval": 20,
-  "timezone_change_delay": 60,
+  "fallback_api_urls": [
+    "https://ipinfo.io/json",
+    "https://ipapi.co/json/"
+  ],
+  "check_interval": 10,
+  "timezone_change_delay": 20,
   "server_host": "127.0.0.1",
   "server_port": 47891,
   "sync_timezone": true,
