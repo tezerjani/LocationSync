@@ -121,6 +121,14 @@ Includes automatic API fallback (`ipwho.is` → `ipapi.co` → `ipinfo.io`) and 
 
 ---
 
+## Credits
+
+Original idea by **Yasin Saeedi mehr**:
+- GitHub: [@yasin-saeedi](https://github.com/yasin-saeedi)
+- Telegram: [@apypc](https://t.me/apypc)
+
+---
+
 ## License
 
 Released under the **MIT License** — see [LICENSE](LICENSE).

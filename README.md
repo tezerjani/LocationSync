@@ -181,6 +181,14 @@ sudo .venv/bin/python main.py
 
 ---
 
+## قدردانی (Credits)
+
+ایده‌ی اولیه‌ی این پروژه از **یاسین سعیدی مهر** بوده است:
+- GitHub: [@yasin-saeedi](https://github.com/yasin-saeedi)
+- Telegram: [@apypc](https://t.me/apypc)
+
+---
+
 ## مجوز (License)
 
 این پروژه تحت مجوز **MIT** منتشر شده است. جزئیات بیشتر در فایل [LICENSE](LICENSE).
